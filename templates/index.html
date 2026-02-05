@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Social Network Analysis - Kelompok 6</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .card { border-radius: 15px; border: none; }
+        .bg-custom { background-color: #f8f9fa; }
+    </style>
+</head>
+<body class="bg-custom">
+    <div class="container py-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+        <h2 class="text-center mb-4">🌐 Social Network Visualizer & Analysis</h2>
+        <div class="row">
+            <div class="col-md-4">
+
+                
+                <div class="card shadow-sm p-4 mb-4 bg-white">
+                <h5 class="border-bottom pb-2">📊 Statistik Jaringan</h5>
+                <a href="{{ url_for('reset') }}" class="btn btn-outline-danger btn-sm w-100 mt-2">Reset Jaringan</a>
+    
+                <div class="alert alert-light border-0 p-0 mb-3">
+                    <p class="mb-0" style="font-size: 0.9rem;">
+                     <strong>Rata-rata perantara:</strong> <br>
+                     <span class="text-primary fw-bold">{{ stats.avg_separation }}</span> orang antar satu dengan yang lain
+                    </p>
+                </div>
+
+                <table class="table table-borderless table-sm mt-2">
+                    <tr>
+                        <td>Total User</td>
+                        <td>: <strong>{{ stats.total_users }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Total Koneksi</td>
+                        <td>: <strong>{{ stats.total_koneksi }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Densitas Graf</td>
+                        <td>: <span class="badge bg-primary">{{ stats.density }}</span></td>
+                    </tr>
+                </table>
+            <small class="text-muted italic" style="font-size: 0.75rem;">
+            *Membuktikan teori keterpisahan (Small World Phenomenon).
+            </small>
+        </div>
+
+
+
+                <div class="card shadow-sm p-4 mb-4">
+                    <h5>🔍 Cari Koneksi (BFS)</h5>
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Titik Awal:</label>
+                            <select name="asal" class="form-select">
+                                {% for name in names %}<option value="{{name}}">{{name}}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Titik Tujuan:</label>
+                            <select name="tujuan" class="form-select">
+                                {% for name in names %}<option value="{{name}}">{{name}}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Cari Jalur Terpendek</button>
+                    </form>
+                </div>
+
+                <div class="card shadow-sm p-4">
+                    <h5>➕ Tambah Koneksi Baru</h5>
+                    <form method="POST">
+                        <input type="text" name="user_baru" class="form-control mb-2" placeholder="Nama Orang A" required>
+                        <input type="text" name="teman_baru" class="form-control mb-2" placeholder="Nama Orang B" required>
+                        <button type="submit" name="tambah_user" class="btn btn-outline-primary w-100">Hubungkan</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="col-md-8">
+                <div class="card shadow-sm p-3 text-center bg-white h-100">
+                    <img src="data:image/png;base64,{{ img_data }}" class="img-fluid rounded">
+                    {% if jalur %}
+                    <div class="mt-4 alert alert-success mx-3">
+                        <strong>Jalur Ditemukan:</strong> {{ " -> ".join(jalur) }}
+                        <hr class="my-2">
+                        <p class="mb-0 small text-dark">
+                            Kompleksitas BFS: $O(V + E)$ <br>
+                            Berdasarkan prinsip FIFO, jalur ini dipastikan adalah yang terpendek.
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
